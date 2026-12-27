@@ -1,5 +1,5 @@
 // ออฟไลน์: เปิดจากของที่เก็บไว้ก่อนเสมอ ตัวเกมรุ่นใหม่หน้าเกมเป็นคนโหลดมาใส่เอง
-const CN='phaendin-app',HOME=new URL('index.html',self.registration.scope).href,CORE=['index.html','app.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const CN='phaendin-app',ICONS=3,HOME=new URL('index.html',self.registration.scope).href,CORE=['index.html','app.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CN).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET')return;
