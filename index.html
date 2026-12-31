@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border
 {
 // แอปเต็มจอบน iPad และ iPhone: ระบบไล่เบลอใต้แถบเวลาลงมาทับขอบบนของหน้า จึงเลื่อนแถบบนลงให้พ้น และให้พื้นด้านหลังเป็นสีเดียวกับแถบ
 if(/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){const y=document.createElement('style'),f=()=>{const w=innerWidth>innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),ph=a<500,full=navigator.standalone===true||(w?a:b)-innerHeight<=64,t=ph?'26px':'max(8px,calc(38px - env(safe-area-inset-top,0px)))';document.documentElement.classList.toggle('ios',full);y.textContent=full?`:root{--g0:${ph?'0px':'max(0px,calc(24px - env(safe-area-inset-top,0px)))'};--g1:${ph?'24px':'max(20px,calc(38px - env(safe-area-inset-top,0px)))'}}#top{padding-top:${t}!important}#dlg{padding-top:${ph?'max(12px,env(safe-area-inset-top,0px))':'42px'}!important}`:`#top{padding-top:${ph?10:8}px!important}`};f();addEventListener('resize',f);document.head.append(y)}
-const BUILD='de48570207fb',CN='phaendin-app';
+const BUILD='46f56191c9f7',CN='phaendin-app';
 let db=null,nxt=null,last=Promise.resolve(),ice=false,L=null,base=0,sent=[],had=false,state='',asking=null,netT=0;
 const opn=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('phaendin',v):indexedDB.open('phaendin'),w=setTimeout(()=>no(Error('ที่เก็บในเครื่องไม่ตอบ')),8000),end=()=>clearTimeout(w);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>{end();ok(r.result)};r.onerror=()=>{end();no(r.error)}});
 // การเชื่อมต่อหลุดได้เอง (เช่น แอปถูกพักไว้ หรือล้างข้อมูลเว็บ) จึงต่อใหม่และลองซ้ำเสมอ
@@ -1399,9 +1399,9 @@ const vn=(x,y,k)=>{const v=(a,b)=>{const q=Math.sin(a*127.1+b*311.7+k*74.7)*4375
 const terr=(x,y)=>[vn(x/26,y/26,1)*7.5+vn(x/11,y/11,2)*5.6,vn(x/26,y/26,3)*7.5+vn(x/11,y/11,4)*5.6];
 /* ถักเส้นรถไฟกับทางหลวงที่ใกล้กันให้ใช้แนวเดียวกัน แล้วจัดช่องเรียงข้างกัน
    W=[{id,k,p:เส้น}] คืนแต่ละเส้น: B จุดแกน, N แนวตั้งฉาก, l ช่อง (0=กลาง) */
-function weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),tan=(L,i,h=5)=>{const a=L[Math.max(0,i-h)],b=L[Math.min(L.length-1,i+h)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[x/l,y/l]},near1=(q,t,only)=>{let m=R,o=null;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(const e of H.get(hk(q[0]+dx*CS,q[1]+dy*CS))||[]){if(only&&e.w!=only)continue;const d=Math.hypot(e.p[0]-q[0],e.p[1]-q[1]);if(d<m&&Math.abs(t[0]*e.t[0]+t[1]*e.t[1])>.68){m=d;o=e}}return o};
+function*weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),tan=(L,i,h=5)=>{const a=L[Math.max(0,i-h)],b=L[Math.min(L.length-1,i+h)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[x/l,y/l]},near1=(q,t,only)=>{let m=R,o=null;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(const e of H.get(hk(q[0]+dx*CS,q[1]+dy*CS))||[]){if(only&&e.w!=only)continue;const d=Math.hypot(e.p[0]-q[0],e.p[1]-q[1]);if(d<m&&Math.abs(t[0]*e.t[0]+t[1]*e.t[1])>.68){m=d;o=e}}return o};
  const use=new Map,key=p=>p[0]+','+p[1];
- for(const w of W){const P=w.p,n=P.length,M=P.map((q,i)=>near1(q,tan(P,i)));let i=0;const RN=[];
+ for(const w of W){yield;const P=w.p,n=P.length,M=P.map((q,i)=>near1(q,tan(P,i)));let i=0;const RN=[];
   while(i<n){const e=M[i];if(!e){i++;continue}
    // ช่วงที่แนบเส้นเดิมเส้นเดียวกันต่อเนื่อง ยอมให้ขาดได้เล็กน้อย
    let j=i,last=i,le=e;while(j+1<n&&j-last<4){j++;const q=M[j]&&M[j].w==e.w?M[j]:near1(P[j],tan(P,j),e.w);if(q){last=j;le=q}}
@@ -1423,7 +1423,7 @@ function weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),ta
   let X=build(RN);while(RN.length&&(kink(X)||ou(X)>o0+.015)){let m=0;RN.forEach((q,k)=>{if(Math.abs(q.b-q.a)<Math.abs(RN[m].b-RN[m].a))m=k});RN.splice(m,1);X=build(RN)}
   w.B=X;w.N=[];X.forEach((q,k)=>{const h=key(q),u=use.get(h),t=tan(X,k),t2=tan(X,k,1);if(u){u.L.push(w);w.N.push(u.n)}else{const e={L:[w],n:[-t2[1],t2[0]]};use.set(h,e);w.N.push(e.n);const g=hk(q[0],q[1]);if(!H.has(g))H.set(g,[]);H.get(g).push({p:q,t,w,i:k})}})}
  const rank=new Map([...W].sort((a,b)=>a.k-b.k).map((w,i)=>[w,i]));for(const u of use.values())if(u.L.length>1)u.L=[...new Set(u.L)].sort((a,b)=>rank.get(a)-rank.get(b));
- for(const w of W){const X=w.B,n=X.length;let l=X.map(q=>{const L=use.get(key(q)).L,m=L.length;return m<2?0:(L.indexOf(w)-(m-1)/2)*Math.min(1,3/(m-1))});
+ for(const w of W){yield;const X=w.B,n=X.length;let l=X.map(q=>{const L=use.get(key(q)).L,m=L.length;return m<2?0:(L.indexOf(w)-(m-1)/2)*Math.min(1,3/(m-1))});
   // แนวตั้งฉากต่อเนื่อง: ถ้าสลับทิศให้กลับเครื่องหมายของช่อง
   w.N=w.N.map(v=>[...v]);for(let i=1;i<n;i++)if(w.N[i][0]*w.N[i-1][0]+w.N[i][1]*w.N[i-1][1]<0){w.N[i]=[-w.N[i][0],-w.N[i][1]];w.f=w.f||{};w.f[i]=1}
   {let sg=1;const B0=X.map(q=>use.get(key(q)).n);for(let i=0;i<n;i++){sg=w.N[i][0]*B0[i][0]+w.N[i][1]*B0[i][1]<0?-1:1;l[i]*=sg}}
@@ -4593,9 +4593,10 @@ for(const k in WON3){WON3[k][5]=WON3[k][5].replace(/(\.\d)00\b/g,'$1');if(!WON[k
 </script>
 <script>
 // ---------- เวอร์ชัน ----------  สคริปต์ส่งงานเติมเลขกับเวลาให้เองทุกครั้ง
-const VER={n:'4.7',d:'31 ธ.ค. 2569 11:01 น.'};
+const VER={n:'4.8',d:'31 ธ.ค. 2569 12:14 น.'};
 // มีอะไรใหม่ ใหม่สุดอยู่บน [เวอร์ชัน, รายการ]
 const VNEW=[
+['4.8',['ถนนกับรางไม่เด้งสลับตรงกับโค้งแล้ว รถไฟวิ่งบนรางตามเดิม และโลกที่มีทางเยอะเล่นลื่นขึ้นมาก']],
 ['4.7',['แผนที่แคว้นแสดงชื่อครบทุกแคว้น ชื่อที่เบียดกันจะขยับที่หรือแบ่งสองบรรทัด พร้อมเส้นชี้ไปที่เมือง']],
 ['4.6',['สีแคว้นไม่ซ้ำกันในประเทศเดียว และแคว้นที่อยู่ใกล้กันสีต่างกันชัด','การทูตมีช่อง “ทำให้ดีขึ้น” บอกว่าทำอะไรได้ผลกี่แต้ม และอีกกี่แต้มถึงขั้นถัดไป','ทำกับประเทศอื่นได้เพิ่ม 10 อย่าง เช่น โทรคุย ส่งทูตพิเศษ ให้ทุนนักเรียน ไกล่เกลี่ย ขอโทษ และตั้งท่าทีผูกมิตรระยะยาวได้','ไว้อาลัยตั้งต้นที่ 3 วัน เลือกได้ 3 5 7 15 วัน 1 เดือน 6 เดือน 1 ปี']],['4.5',['ปลายเส้นจังหวัดไม่มีสีธงล้นข้ามพรมแดน และเส้นขอบประเทศไม่ขาดตรงนั้นแล้ว']],
 ['4.4',['แถบบนใน iPhone และ iPad ไม่โดนเบลอทับตัวหนังสือ','แถบความสูงชิดปุ่มด้านบน ไม่ร่นลงมากลางจอ']],
@@ -4889,9 +4890,14 @@ const PTH=new Map;let PQ=[],PQT=0,OH='',OHG=-1;const ownKey=()=>{if(OHG!=GV){OHG
 // เส้นทางสั้นมาก (ปลายสองข้างแทบเป็นจุดเดียวกัน) อาจเหลือจุดเดียว ต้องมีอย่างน้อยสองจุดเสมอ
 const mkP=(L,k)=>{L=L.filter(q=>q&&isFinite(q[0])&&isFinite(q[1]));if(!L.length)L=[[-1e4,-1e4]];if(L.length<2)L=[L[0],[L[0][0]+.01,L[0][1]]];const d=[0];for(let i=1;i<L.length;i++)d.push(d[i-1]+near2(L[i-1],L[i]));const p={L,d,n:d.at(-1),land:null,a:0,b:L.length-1};if(k=='sea'||k=='trade'){p.land=L.map(q=>regAt(q[0],q[1])>=0);if(k=='sea'){const i=p.land.indexOf(false),j=p.land.lastIndexOf(false);if(i>=0&&j>i){p.a=i;p.b=j}}}return p};
 const skyArc=(a,b,c)=>{const mx=(a.x+b.x)/2-(b.y-a.y)*c,my=(a.y+b.y)/2+(b.x-a.x)*c;return Array.from({length:41},(_,i)=>{const t=i/40,u=1-t;return[u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y]})};
-function pqRun(){const t0=performance.now();let n=0;while(PQ.length&&performance.now()-t0<12){const[key,a,b,k,pv]=PQ.shift();n++;try{let L=route(a,b,k);if(L&&L.length<2)L=null;if(L){const rd=k[0]=='r',F=rd?L:flow(L),p=mkP(F.length<2?L:F,k);if(rd)p.raw=L;PTH.set(key,p)}else if(PTH.has(key))PTH.get(key).w=0}catch(e){if(PTH.has(key))PTH.get(key).w=0}}if(PQ.length)PQT=setTimeout(pqRun,16);else PQT=0;if(n&&(!PQ.length||n&&PQ.length%12<n))redraw()}
+let PQD=0;function pqRun(){const t0=performance.now();let n=0;while(PQ.length&&performance.now()-t0<12){const[key,a,b,k,pv]=PQ.shift();n++;try{let L=route(a,b,k);if(L&&L.length<2)L=null;if(L){const rd=k[0]=='r',F=rd?L:flow(L),p=mkP(F.length<2?L:F,k);if(rd){p.raw=L;p.id=++PID}p.u=PF;PTH.set(key,p)}else if(PTH.has(key))PTH.get(key).w=0}catch(e){if(PTH.has(key))PTH.get(key).w=0}}if(PQ.length)PQT=setTimeout(pqRun,16);else PQT=0;if(n&&(!PQ.length||performance.now()-PQD>700)){PQD=performance.now();redraw()}}
 let mtKT=-1e9,mtKV='';const mtKey=()=>{const t=performance.now();if(t-mtKT>300){mtKT=t;mtKV=mtSig()}return mtKV};
-function pathOf(a,b,k,pv){const key=[a.x|0,a.y|0,b.x|0,b.y|0,k,window.GKEY,k[0]=='r'?ownKey()+'|'+mtKey():''].join();let p=PTH.get(key);if(!p){if(PTH.size>900)for(const q of[...PTH.keys()].slice(0,300))if(!PTH.get(q).w)PTH.delete(q);p=mkP(k=='sky'?skyArc(a,b,a.x<b.x?-.2:.2):k[0]=='r'?[[a.x,a.y],[b.x,b.y]]:skyArc(a,b,.18),k);PTH.set(key,p);if(k!='sky'){p.w=1;PQ.push([key,a,b,k,pv]);if(!PQT)PQT=setTimeout(pqRun,0)}}return p}
+// PF นับเฟรม PLST เส้นล่าสุดที่ใช้ได้ของแต่ละคู่: ระหว่างคำนวณใหม่ให้วาดเส้นเดิมไปก่อน ไม่เด้งเป็นเส้นตรง
+// ลบเฉพาะเส้นที่ไม่ได้ใช้มานาน โลกที่มีทางเยอะจะได้ไม่ลบเส้นที่กำลังแสดงอยู่
+let PF=0,PFC=0,PID=0,WG=null;const PLST=new Map;
+function pthTrim(){if(PF-PFC<120)return;PFC=PF;for(const[q,p]of PTH)if(!p.w&&PF-(p.u||0)>240){PTH.delete(q);if(PLST.get(p.bk)==p)PLST.delete(p.bk);if(PTH.size<700)break}}
+function pathOf(a,b,k,pv){const rd=k[0]=='r',bk=[a.x|0,a.y|0,b.x|0,b.y|0,k].join(),key=bk+','+window.GKEY+(rd?','+ownKey()+'|'+mtKey():'');let p=PTH.get(key);if(!p){if(PTH.size>900)pthTrim();p=mkP(k=='sky'?skyArc(a,b,a.x<b.x?-.2:.2):rd?[[a.x,a.y],[b.x,b.y]]:skyArc(a,b,.18),k);PTH.set(key,p);if(k!='sky'){p.w=1;PQ.push([key,a,b,k,pv]);if(!PQT)PQT=setTimeout(pqRun,0)}}p.u=PF;if(k=='sky')return p;
+ const o=PLST.get(bk);if(o&&o!=p&&(p.w||rd&&!p.B&&(PQ.length||WG))){o.u=PF;return o}if(!p.w&&o!=p){p.bk=bk;PLST.set(bk,p)}return p}
 const onPath=(p,s)=>{s=clamp(s||0,0,p.n);let i=1;while(i<p.d.length-1&&p.d[i]<s)i++;const t=(s-p.d[i-1])/((p.d[i]-p.d[i-1])||1),a=p.L[i-1]||p.L[0]||[-1e4,-1e4],b=p.L[i]||a;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0]),i]};
 const lkPath=(a,b,k,pv)=>k==2&&!pv?pathOf(ptEnd(a),ptEnd(b),'sea'):pathOf(a,b,k==3?'sky':k==2?'sea':(k==1?'road':'rail')+(tnOn(a,b,k||0)?'T':''),pv);
 // ตัวกรองกันรก: ชนิด รายเส้น หรือเฉพาะประเทศที่เลือก
@@ -4900,12 +4906,14 @@ const lkVis=([a,b,r])=>!S.set.nort&&!(S.set.hk||{})[r[3]||0]&&!r[4]&&(!S.set.lkm
 const XC=new Map;function crossAt(a,b,k){const P0=lkPath(a,b,k),key=[a.x|0,a.y|0,b.x|0,b.y|0,k,ownKey(),tnOn(a,b,k||0)?1:0,P0.w?1:0,P0.B?WN:0].join();let q=XC.get(key);if(q===undefined){const L=P0.B||P0.L,x=S.own[a.r];let i=1;const at=p=>{const r=regAt(p[0],p[1]);return r<0?-1:S.own[r]};if(k==2)i=L.length>>1;else{const O=L.map(at);i=O.findIndex(o=>o==S.own[b.r]);if(i<1)i=O.findIndex(o=>o>=0&&o!=x);if(i<1)i=L.length>>1}q={x:L[i][0],y:L[i][1]};XC.set(key,q);if(XC.size>500)XC.delete(XC.keys().next().value)}return q}
 let GP2=[];function gateList(){const o=gates().map(g=>({x:g.x,y:g.y,o:gateOwn(g),g}));for(const[a,b,r]of crossings()){if(r[3]==3||!lkVis([a,b,r]))continue;const q=crossAt(a,b,r[3]||0);const nr=o.find(z=>Math.hypot(z.x-q.x,z.y-q.y)<12);if(nr){if(!(r[3]||0))nr.rl=r}else o.push({...q,o:[S.own[a.r],S.own[b.r]],l:r,...(r[3]?{}:{rl:r})})}return o}
 function gateIcon(g,s,c){g.lineJoin='round';g.fillStyle='#fff';g.strokeStyle='#23406e';g.lineWidth=1.6;g.beginPath();g.roundRect(-8*s,-9*s,16*s,15*s,3*s);g.fill();g.stroke();g.fillStyle=c;g.fillRect(-6*s,-7*s,12*s,4*s);g.fillStyle='#23406e';g.fillRect(-5.5*s,-1*s,3.5*s,6*s);g.save();g.translate(-1*s,2.5*s);g.rotate(c==GST.o[1]?-.85:0);g.fillStyle='#fff';g.fillRect(0,-1.3*s,11*s,2.6*s);g.fillStyle=c;for(const k of[0,4.4,8.8])g.fillRect(k*s,-1.3*s,2.2*s,2.6*s);g.strokeStyle='#23406e';g.lineWidth=.8;g.strokeRect(0,-1.3*s,11*s,2.6*s);g.restore()}
-let WV='',WN=0,WZ=0;
+let WV='',WN=0,WZ=0,WLT=-1e9;
 // ถักใหม่เมื่อเครือข่ายเปลี่ยน แล้วเลื่อนแต่ละเส้นไปตามช่องของมัน ระยะห่างคงที่บนจอทุกระยะซูม
-function lanes(z){const A=railNet().L.filter(x=>(x[2][3]||0)<2&&lkVis(x)),G0=[];let sg=ownKey()+'';for(const[a,b,r]of A){const p=lkPath(a,b,r[3]||0);if(p.raw){G0.push({k:r[3]||0,p:p.raw,q:p});sg+=','+a.u+'_'+b.u+(r[3]||0)+(r[10]?'T':'')}}
- if(sg!=WV){WV=sg;WN++;WZ=0;try{weave(G0)}catch(e){G0.forEach(w=>{w.B=w.p;w.N=w.p.map(()=>[0,0]);w.l=w.p.map(()=>0)})}for(const w of G0){if(!(w.B?.length>1&&w.N?.length==w.B.length&&w.l?.length==w.B.length&&w.B.every(q=>isFinite(q[0])&&isFinite(q[1])))){w.B=w.p;w.N=w.p.map(()=>[0,0]);w.l=w.p.map(()=>0)}Object.assign(w.q,mkP(w.B,'road'),{B:w.B,N:w.N,l:w.l})}}
+function lanes(z){const A=railNet().L.filter(x=>(x[2][3]||0)<2&&lkVis(x)),G0=[];let sg=ownKey()+'';for(const[a,b,r]of A){const p=lkPath(a,b,r[3]||0);if(p.raw){G0.push({k:r[3]||0,p:p.raw,q:p});sg+=','+p.id}}
+ if(sg!=WV&&!WG&&(!PQ.length||performance.now()-WLT>4000)){WV=sg;WG=weave(G0);const done=()=>{for(const w of G0){if(!(w.B?.length>1&&w.N?.length==w.B.length&&w.l?.length==w.B.length&&w.B.every(q=>isFinite(q[0])&&isFinite(q[1])))){w.B=w.p;w.N=w.p.map(()=>[0,0]);w.l=w.p.map(()=>0)}Object.assign(w.q,mkP(w.B,'road'),{B:w.B,N:w.N,l:w.l})}WG=null;WN++;WZ=0;WLT=performance.now()},
+  // ถักทีละนิดไม่ให้ภาพค้าง
+  run=ms=>{const t=performance.now();try{while(performance.now()-t<ms)if(WG.next().done){done();return 1}}catch(e){G0.forEach(w=>{w.B=null});done();return 1}return 0},go=()=>{if(!WG)return;if(run(7))redraw();else setTimeout(go,16)};if(!run(7))setTimeout(go,16)}
  if(WZ!=z){WZ=z;const gp=4.5*clamp(z,.55,1.6)/z;for(const{q}of G0)if(q.B)q.L=q.B.map((p,i)=>q.l[i]?[p[0]+q.N[i][0]*q.l[i]*gp,p[1]+q.N[i][1]*q.l[i]*gp]:p)}}
-function rails(g,z){if(z>=.14&&!past)lanes(z);const N=railNet().L.filter(lkVis);GP2=[];if(z<.14)return;const w=clamp(z,.55,1.6),far=z<.5,_0=0;g.globalAlpha=far?.8:1;g.lineCap=g.lineJoin='round';
+function rails(g,z){PF++;if(z>=.14&&!past)lanes(z);const N=railNet().L.filter(lkVis);GP2=[];if(z<.14)return;const w=clamp(z,.55,1.6),far=z<.5,_0=0;g.globalAlpha=far?.8:1;g.lineCap=g.lineJoin='round';
  const way=(k,f)=>{const M=N.filter(x=>(x[2][3]||0)==k&&!conR(x[2])&&(k!=3||skyOn(x))); if(!M.length)return;g.beginPath();for(const[a,b]of M)lkPath(a,b,k).L.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));f(M)},st=(lw,c,d=[],cap='round')=>{g.lineCap=cap;g.setLineDash(d.map(v=>v*w/z));g.lineWidth=lw*w/z;g.strokeStyle=c;g.stroke();g.setLineDash([])};
  // เรือ: จุดขาวบนน้ำ
  {const M=N.filter(x=>x[2][3]==2);if(M.length){g.beginPath();for(const[a,b]of M){const p=lkPath(a,b,2);for(let k=p.a;k<=p.b;k++)g[k>p.a?'lineTo':'moveTo'](p.L[k][0],p.L[k][1])}st(far?1.4:1.8,'#ffffffd8',[.1,4.6]);if(z>.9)for(const[a,b]of M){const p=lkPath(a,b,2);for(const[q,t]of[[p.L[p.a],a],[p.L[p.b],b]]){if(t.fp&&!S.set.nopt)continue;g.beginPath();g.arc(q[0],q[1],2.2*w/z,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=1.2*w/z;g.strokeStyle='#0a5fc0';g.stroke()}}}}
