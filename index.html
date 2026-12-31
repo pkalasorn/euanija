@@ -26,7 +26,7 @@ input[type=color]{width:46px;height:44px;padding:3px;border:1px solid var(--line
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .dim{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.tmx{background:#f3f5fa;border:0;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px;line-height:1.5;color:inherit}.nkc{display:inline-flex;gap:5px;align-items:center;font-size:13px;margin-left:6px}.dpu{margin:12px 0;padding:14px;border-radius:16px;background:#eef6ff}.dpu .dl .go{min-width:64px}</style></head><body>
+.tmx{background:#f3f5fa;border:0;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px;line-height:1.5;color:inherit}.nkc{display:inline-flex;gap:5px;align-items:center;font-size:13px;margin-left:6px}.dpu{margin:12px 0;padding:14px;border-radius:16px;background:#eef6ff}.dpu .dl .go{min-width:64px}#dlg>*,#dlg .pg,#dl2>div,#lyr,.tbh>div{grid-auto-rows:max-content}#dlg>*>button,#dlg>*>.gs{flex-shrink:0}</style></head><body>
 <style>
 #top{grid-row:1;padding:8px 12px;display:flex;gap:10px;align-items:center;z-index:3}
 canvas[data-f],#tf{object-fit:contain}button,summary,select,label,input,.li,#tabs,#body,.pg{touch-action:manipulation}button,summary{-webkit-tap-highlight-color:transparent}button:not(:disabled):active,summary:active{filter:brightness(.93);transform:scale(.975)}.evs svg{width:18px;height:18px;fill:none;stroke:#7a4bc4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px}.evs em{font:600 12px sans-serif;background:var(--red);color:#fff;border-radius:9px;padding:1px 6px}#body>.scr{margin:0 0 12px}
@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border
 {
 // แอปเต็มจอบน iPad และ iPhone: ระบบไล่เบลอใต้แถบเวลาลงมาทับขอบบนของหน้า จึงเลื่อนแถบบนลงให้พ้น และให้พื้นด้านหลังเป็นสีเดียวกับแถบ
 if(/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){const y=document.createElement('style'),f=()=>{const w=innerWidth>innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),ph=a<500,full=navigator.standalone===true||(w?a:b)-innerHeight<=64,t=ph?'26px':'max(8px,calc(38px - env(safe-area-inset-top,0px)))';document.documentElement.classList.toggle('ios',full);y.textContent=full?`:root{--g0:${ph?'0px':'max(0px,calc(24px - env(safe-area-inset-top,0px)))'};--g1:${ph?'24px':'max(20px,calc(38px - env(safe-area-inset-top,0px)))'}}#top{padding-top:${t}!important}#dlg{padding-top:${ph?'max(12px,env(safe-area-inset-top,0px))':'42px'}!important}`:`#top{padding-top:${ph?10:8}px!important}`};f();addEventListener('resize',f);document.head.append(y)}
-const BUILD='46f56191c9f7',CN='phaendin-app';
+const BUILD='06e03bc4f51e',CN='phaendin-app';
 let db=null,nxt=null,last=Promise.resolve(),ice=false,L=null,base=0,sent=[],had=false,state='',asking=null,netT=0;
 const opn=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('phaendin',v):indexedDB.open('phaendin'),w=setTimeout(()=>no(Error('ที่เก็บในเครื่องไม่ตอบ')),8000),end=()=>clearTimeout(w);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>{end();ok(r.result)};r.onerror=()=>{end();no(r.error)}});
 // การเชื่อมต่อหลุดได้เอง (เช่น แอปถูกพักไว้ หรือล้างข้อมูลเว็บ) จึงต่อใหม่และลองซ้ำเสมอ
@@ -4593,9 +4593,10 @@ for(const k in WON3){WON3[k][5]=WON3[k][5].replace(/(\.\d)00\b/g,'$1');if(!WON[k
 </script>
 <script>
 // ---------- เวอร์ชัน ----------  สคริปต์ส่งงานเติมเลขกับเวลาให้เองทุกครั้ง
-const VER={n:'4.8',d:'31 ธ.ค. 2569 12:14 น.'};
+const VER={n:'4.9',d:'31 ธ.ค. 2569 21:32 น.'};
 // มีอะไรใหม่ ใหม่สุดอยู่บน [เวอร์ชัน, รายการ]
 const VNEW=[
+['4.9',['รายการยาว ๆ ในหน้าต่างบน iPhone และ iPad ไม่ถูกบีบจนตัวหนังสือซ้อนกันแล้ว']],
 ['4.8',['ถนนกับรางไม่เด้งสลับตรงกับโค้งแล้ว รถไฟวิ่งบนรางตามเดิม และโลกที่มีทางเยอะเล่นลื่นขึ้นมาก']],
 ['4.7',['แผนที่แคว้นแสดงชื่อครบทุกแคว้น ชื่อที่เบียดกันจะขยับที่หรือแบ่งสองบรรทัด พร้อมเส้นชี้ไปที่เมือง']],
 ['4.6',['สีแคว้นไม่ซ้ำกันในประเทศเดียว และแคว้นที่อยู่ใกล้กันสีต่างกันชัด','การทูตมีช่อง “ทำให้ดีขึ้น” บอกว่าทำอะไรได้ผลกี่แต้ม และอีกกี่แต้มถึงขั้นถัดไป','ทำกับประเทศอื่นได้เพิ่ม 10 อย่าง เช่น โทรคุย ส่งทูตพิเศษ ให้ทุนนักเรียน ไกล่เกลี่ย ขอโทษ และตั้งท่าทีผูกมิตรระยะยาวได้','ไว้อาลัยตั้งต้นที่ 3 วัน เลือกได้ 3 5 7 15 วัน 1 เดือน 6 เดือน 1 ปี']],['4.5',['ปลายเส้นจังหวัดไม่มีสีธงล้นข้ามพรมแดน และเส้นขอบประเทศไม่ขาดตรงนั้นแล้ว']],
