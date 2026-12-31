@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border
 {
 // แอปเต็มจอบน iPad และ iPhone: ระบบไล่เบลอใต้แถบเวลาลงมาทับขอบบนของหน้า จึงเลื่อนแถบบนลงให้พ้น และให้พื้นด้านหลังเป็นสีเดียวกับแถบ
 if(/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){const y=document.createElement('style'),f=()=>{const w=innerWidth>innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),ph=a<500,full=navigator.standalone===true||(w?a:b)-innerHeight<=64,t=ph?'26px':'max(8px,calc(38px - env(safe-area-inset-top,0px)))';document.documentElement.classList.toggle('ios',full);y.textContent=full?`:root{--g0:${ph?'0px':'max(0px,calc(24px - env(safe-area-inset-top,0px)))'};--g1:${ph?'24px':'max(20px,calc(38px - env(safe-area-inset-top,0px)))'}}#top{padding-top:${t}!important}#dlg{padding-top:${ph?'max(12px,env(safe-area-inset-top,0px))':'42px'}!important}`:`#top{padding-top:${ph?10:8}px!important}`};f();addEventListener('resize',f);document.head.append(y)}
-const BUILD='6a62364f6e41',CN='phaendin-app';
+const BUILD='8718551af3ba',CN='phaendin-app';
 let db=null,nxt=null,last=Promise.resolve(),ice=false,L=null,base=0,sent=[],had=false,state='',asking=null,netT=0;
 const opn=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('phaendin',v):indexedDB.open('phaendin'),w=setTimeout(()=>no(Error('ที่เก็บในเครื่องไม่ตอบ')),8000),end=()=>clearTimeout(w);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>{end();ok(r.result)};r.onerror=()=>{end();no(r.error)}});
 // การเชื่อมต่อหลุดได้เอง (เช่น แอปถูกพักไว้ หรือล้างข้อมูลเว็บ) จึงต่อใหม่และลองซ้ำเสมอ
@@ -1374,21 +1374,23 @@ function grid(){const key=window.GKEY??MAP.length;if(GR?.key==key)return GR;let 
  // ระยะคร่าว ๆ จากชายฝั่ง 0-3 ช่อง
  const s=new Uint8Array(w*h).fill(3);for(let p=0;p<3;p++)for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const c=j*w+i,l=r[c]<0;if(p==0){if((r[c-1]<0)!=l||(r[c+1]<0)!=l||(r[c-w]<0)!=l||(r[c+w]<0)!=l)s[c]=0}else if(s[c]==3&&(s[c-1]==p-1||s[c+1]==p-1||s[c-w]==p-1||s[c+w]==p-1))s[c]=p}
  const nz=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5;return q-Math.floor(q)},u=i/7,t=j/7,a=Math.floor(u),b=Math.floor(t),f=u-a,g=t-b;nz[j*w+i]=(v(a,b)*(1-f)+v(a+1,b)*f)*(1-g)+(v(a,b+1)*(1-f)+v(a+1,b+1)*f)*g}
- return GR={key,w,h,x0,y0,r,s,nz,g:new Float32Array(w*h),from:new Int32Array(w*h),st:new Int32Array(w*h),t:0}}
-const cellAt=(x,y)=>{const G0=grid(),i=clamp(Math.floor((x-G0.x0)/GC),1,G0.w-2),j=clamp(Math.floor((y-G0.y0)/GC),1,G0.h-2);return j*G0.w+i},regAt=(x,y)=>grid().r[cellAt(x,y)];
+ // o: น้ำที่ออกทะเลได้ 1  ทะเลสาบ 0
+ const o=new Uint8Array(w*h),sk=[0];o[0]=1;while(sk.length){const c=sk.pop(),x=c%w;for(const d of[x?-1:0,x<w-1?1:0,-w,w]){const n=c+d;if(d&&n>=0&&n<w*h&&!o[n]&&r[n]<0){o[n]=1;sk.push(n)}}}
+ return GR={key,w,h,x0,y0,r,s,o,nz,g:new Float32Array(w*h),from:new Int32Array(w*h),st:new Int32Array(w*h),t:0}}
+const cellAt=(x,y)=>{const G0=grid(),i=clamp(Math.floor((x-G0.x0)/GC),1,G0.w-2),j=clamp(Math.floor((y-G0.y0)/GC),1,G0.h-2);return j*G0.w+i},regAt=(x,y)=>grid().r[cellAt(x,y)],ocAt=(x,y)=>grid().o[cellAt(x,y)];
 // แนวเขา: 3 กลางเขา 2 เชิงเขา 0 ที่ราบ รวมแนวที่วาดเองและแนวที่ระบบสร้าง  ถนนกับรถไฟอ้อมก่อน ถ้าเลี่ยงไม่ได้จึงลอดผ่านช่วงที่แคบสุด
 let MTM=null;const mtSig=()=>window.mtSg?.()||0;function mtMask(){const Q=grid(),k=Q.key+'|'+mtSig();if(MTM?.k==k)return MTM.m;const{w,h,x0,y0}=Q,m=new Uint8Array(w*h);for(const l of window.mtLines?.()||[]){const R1=(11*l.s+3)/GC,R2=(11*l.s+11)/GC,R=Math.ceil(R2);for(let q=0;q<l.L.length;q++){const A=l.L[q],B=l.L[q+1]||A,n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/GC));for(let u=0;u<n;u++){const X=(A[0]+(B[0]-A[0])*u/n-x0)/GC-.5,Y=(A[1]+(B[1]-A[1])*u/n-y0)/GC-.5,ci=Math.round(X),cj=Math.round(Y);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const i=ci+a,j=cj+b;if(i<0||j<0||i>=w||j>=h)continue;const d=Math.hypot(i-X,j-Y),v=d<=R1?3:d<=R2?2:0;if(v>m[j*w+i])m[j*w+i]=v}}}}MTM={k,m};return m}
 // kind: road=บนบก (ข้ามช่องแคบได้แต่แพง) sea=ทางน้ำ trade=ผสม
 function route(a,b,kind){const tun=/T$/.test(kind);if(tun)kind=kind.slice(0,-1);const Q=grid(),{w,h,r,s,nz,g,from,st}=Q,A=cellAt(a.x,a.y),B=cellAt(b.x,b.y),T=++Q.t,rl=kind=='road'||kind=='rail',mk=rl?mtMask():null,TZ=rl&&typeof topo=='function'?topo().Z:null,hill=c=>((mk[c]==3?15:mk[c]?2.600:0)+(TZ?Math.max(0,TZ[c]-.34)*13:0))*(tun?.09:1),oa=S.own[a.r],ob=S.own[b.r],bx=B%w,by=B/w|0;
  const fo=c=>rl&&r[c]>=0&&S.own[r[c]]!=oa&&S.own[r[c]]!=ob;
- const cost=c=>{const l=r[c]>=0;if(kind=='sea')return l?22:1+nz[c]*.6+(s[c]==0?1.6:s[c]==1?.5:0);if(kind=='trade')return l?1.5+nz[c]*.8:1+nz[c]*.3+(s[c]==0?.8:0);if(!l)return 48;const o=S.own[r[c]];return 1+hill(c)+nz[c]*1.9+(s[c]==0?.9:s[c]==1?.25:0)+(S.hl?.[r[c]]?.5:0)+(o!=oa&&o!=ob?oa==ob?32:3:0)};
+ const cost=c=>{const l=r[c]>=0;if(kind=='sea')return l?120:1+nz[c]*.6+(s[c]==0?3.2:s[c]==1?.7:0);if(kind=='trade')return l?1.5+nz[c]*.8:1+nz[c]*.3+(s[c]==0?.8:0);if(!l)return 48;const o=S.own[r[c]];return 1+hill(c)+nz[c]*1.9+(s[c]==0?.9:s[c]==1?.25:0)+(S.hl?.[r[c]]?.5:0)+(o!=oa&&o!=ob?oa==ob?32:3:0)};
  const H=[],F=[];const push=(c,f)=>{let i=H.length;H.push(c);F.push(f);while(i){const p=i-1>>1;if(F[p]<=f)break;H[i]=H[p];F[i]=F[p];i=p}H[i]=c;F[i]=f},pop=()=>{const c=H[0],e=H.pop(),f=F.pop(),n=H.length;if(n){let i=0;for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&F[k+1]<F[k])k++;if(F[k]>=f)break;H[i]=H[k];F[i]=F[k];i=k}H[i]=e;F[i]=f}return c};
  const hz=c=>Math.hypot(c%w-bx,(c/w|0)-by);st[A]=T;g[A]=0;from[A]=-1;push(A,hz(A));const D=[-1,1,-w,w,-w-1,-w+1,w-1,w+1];let ok=A==B;while(H.length){const c=pop();if(c==B){ok=true;break}const x=c%w,y=c/w|0;if(x<1||y<1||x>=w-1||y>=h-1)continue;const gc=g[c];for(let k=0;k<8;k++){const n=c+D[k],v=gc+cost(n)*(k<4?1:1.4142);if(st[n]!=T||v<g[n]-1e-4){st[n]=T;g[n]=v;from[n]=c;push(n,v+hz(n))}}}
  if(!ok)return null;const C=[];for(let c=B;c>=0;c=from[c])C.push(c);C.reverse();
  let P=C.map(c=>[Q.x0+(c%w+.5)*GC,Q.y0+((c/w|0)+.5)*GC]);const n=P.length;P[0]=[a.x,a.y];P[n-1]=[b.x,b.y];if(n<2)return[[a.x,a.y],[b.x,b.y]];
- const land=kind=='road'||kind=='rail',okp=(q,c)=>{if(kind=='trade')return true;const z=cellAt(q[0],q[1]);if(rl&&mk[z]>mk[c]&&mk[z]==3||fo(z)&&!fo(c))return false;return(r[z]>=0)==land||(r[c]>=0)!=land};
+ const land=kind=='road'||kind=='rail',okp=(q,c)=>{if(kind=='trade')return true;const z=cellAt(q[0],q[1]);if(rl&&mk[z]>mk[c]&&mk[z]==3||fo(z)&&!fo(c))return false;if(kind=='sea'&&s[z]==0&&s[c]>0)return false;return(r[z]>=0)==land||(r[c]>=0)!=land};
  if(kind!='trade'){// ดึงเส้นให้ตึง: ตัดตรงเท่าที่ไม่ออกนอกแผ่นดิน (หรือไม่ขึ้นบก) และไม่ล้ำประเทศที่สาม แล้วลบมุมเบา ๆ
-  const bad=c=>land?r[c]<0:r[c]>=0||s[c]==0,see=(i,j)=>{const A=P[i],B=P[j],L=Math.hypot(B[0]-A[0],B[1]-A[1]),m=Math.ceil(L/3);let nb=0,ob0=0,h0=0,h1=0,f0=0,f1=0;const own=new Set([oa,ob]);for(let k=i;k<=j;k++){if(land)h0+=hill(C[k]);if(bad(C[k]))ob0++;if(fo(C[k]))f0++;if(r[C[k]]>=0)own.add(S.own[r[C[k]]])}for(let k=1;k<m;k++){const c=cellAt(A[0]+(B[0]-A[0])*k/m,A[1]+(B[1]-A[1])*k/m);if(bad(c)){nb+=3/GC;if(nb>(land?ob0:ob0*1.15+(ob0?1:0)))return false}if(land&&r[c]>=0&&!own.has(S.own[r[c]]))return false;if(fo(c)&&(f1+=3/GC)>f0)return false;if(land)h1+=hill(c)*3/GC}return h1<=h0*1.050+.6};
+  const bad=c=>land?r[c]<0:r[c]>=0||s[c]==0,see=(i,j)=>{const A=P[i],B=P[j],L=Math.hypot(B[0]-A[0],B[1]-A[1]),m=Math.ceil(L/3);let nb=0,nl=0,l0=0,ob0=0,h0=0,h1=0,f0=0,f1=0;const own=new Set([oa,ob]);for(let k=i;k<=j;k++){if(land)h0+=hill(C[k]);if(bad(C[k]))ob0++;if(!land&&r[C[k]]>=0)l0++;if(fo(C[k]))f0++;if(r[C[k]]>=0)own.add(S.own[r[C[k]]])}for(let k=1;k<m;k++){const c=cellAt(A[0]+(B[0]-A[0])*k/m,A[1]+(B[1]-A[1])*k/m);if(!land&&r[c]>=0&&(nl+=3/GC)>l0)return false;if(bad(c)){nb+=3/GC;if(nb>(land?ob0:ob0*1.15+(ob0?1:0)))return false}if(land&&r[c]>=0&&!own.has(S.own[r[c]]))return false;if(fo(c)&&(f1+=3/GC)>f0)return false;if(land)h1+=hill(c)*3/GC}return h1<=h0*1.050+.6};
   const K=[0];let i=0;while(i<n-1){let j=n-1;j=Math.min(j,i+16);while(j>i+1&&!see(i,j))j-=j-i>24?3:1;K.push(j);i=j}
   const O=[];for(let k=1;k<K.length;k++){const A=P[K[k-1]],B=P[K[k]],m=Math.max(1,Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])/4));for(let q=0;q<m;q++)O.push([A[0]+(B[0]-A[0])*q/m,A[1]+(B[1]-A[1])*q/m])}O.push(P[n-1]);P=O}
  // คดตามภูมิประเทศ: สนามเดียวกันทั้งแผนที่ เส้นที่อยู่ใกล้กันจึงคดไปทางเดียวกัน
@@ -3592,7 +3594,7 @@ function motTick(){for(const o of S.og||[]){if(o.mo){if(S.m>=o.mo.at){const mine
 // ---------- ท่าเรือ ----------  t.pt={lv 1-5,n ชื่อ,m,x,y,a ที่ตั้งที่ย้ายเอง}  จุดริมน้ำคิดจากชายฝั่งที่ใกล้เมืองที่สุด
 const PTL=[null,['ท่าสินค้าเล็ก','เรือประมงและเรือขนของเข้าออกทุกเช้า',120],['ท่าเรือสินค้า','เครนสองตัวกับคลังสินค้าริมน้ำ',200],['ท่าเรือน้ำลึก','เรือใหญ่จากอีกฟากโลกเข้าเทียบได้',360],['ท่าเรือตู้สินค้า','เครนยักษ์เรียงแถว ยกตู้ทั้งวันทั้งคืน',620],['ท่าเรือศูนย์กลางโลก','เรือทุกลำบนแผนที่ต้องเคยแวะที่นี่',1100]],SHC2=new Map;
 // [x,y,ทิศไปทะเล] หรือ null ถ้าอยู่ลึกในแผ่นดิน
-function shoreOf(t){const k=(t.x|0)+','+(t.y|0)+','+MAP.length;let o=SHC2.get(k);if(o!==undefined)return o;o=null;out:for(let r=3;r<=54;r+=3)for(let i=0;i<28;i++){const a=i*Math.PI/14,x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r;if(regAt(x,y)<0&&regAt(x+Math.cos(a)*9,y+Math.sin(a)*9)<0){o=[x,y,a];break out}}if(SHC2.size>1500)SHC2.clear();SHC2.set(k,o);return o}
+function shoreOf(t){const k=(t.x|0)+','+(t.y|0)+','+MAP.length;let o=SHC2.get(k);if(o!==undefined)return o;o=null;out:for(const oc of[1,0])for(let r=3;r<=54;r+=3)for(let i=0;i<28;i++){const a=i*Math.PI/14,x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r;if(oc?ocAt(x,y)&&ocAt(x+Math.cos(a)*9,y+Math.sin(a)*9):regAt(x,y)<0&&regAt(x+Math.cos(a)*9,y+Math.sin(a)*9)<0){o=[x,y,a];break out}}if(SHC2.size>1500)SHC2.clear();SHC2.set(k,o);return o}
 const ports=id=>S.T.filter(t=>t.pt&&(id==null||S.own[t.r]==id)),ptName=t=>t.pt?.n||'ท่าสินค้า'+t.n,ptRoutes=t=>(S.rw||[]).filter(r=>r[3]==2&&(r[0]==t.u||r[1]==t.u)).length;
 const ptCan=t=>!!shoreOf(t)||!!t.u&&ptRoutes(t)>0;
 function addPt(t,lv=1){if(!ptCan(t))return false;t.pt=t.pt||{lv,m:S.m};return true}
@@ -4600,9 +4602,10 @@ for(const k in WON3){WON3[k][5]=WON3[k][5].replace(/(\.\d)00\b/g,'$1');if(!WON[k
 </script>
 <script>
 // ---------- เวอร์ชัน ----------  สคริปต์ส่งงานเติมเลขกับเวลาให้เองทุกครั้ง
-const VER={n:'5.0',d:'1 ม.ค. 2570 01:54 น.'};
+const VER={n:'5.1',d:'1 ม.ค. 2570 02:01 น.'};
 // มีอะไรใหม่ ใหม่สุดอยู่บน [เวอร์ชัน, รายการ]
 const VNEW=[
+['5.1',['เส้นเรือข้ามฟากอ้อมเกาะ ไม่ตัดผ่านแผ่นดิน','ท่าเรือเลือกฝั่งที่ออกทะเลได้ก่อนทะเลสาบ']],
 ['5.0',['แผนที่ผลเลือกตั้ง: เขตเลือกตั้งตรงกับเส้นแคว้นแล้ว ไม่คร่อมข้ามแคว้น']],
 ['4.9',['รายการยาว ๆ ในหน้าต่างบน iPhone และ iPad ไม่ถูกบีบจนตัวหนังสือซ้อนกันแล้ว']],
 ['4.8',['ถนนกับรางไม่เด้งสลับตรงกับโค้งแล้ว รถไฟวิ่งบนรางตามเดิม และโลกที่มีทางเยอะเล่นลื่นขึ้นมาก']],
@@ -4897,7 +4900,7 @@ function owner(d){if(d.k!='zone')return null;shape(d);let x=0,y=0;for(const p of
 // เส้นทางคิดตามภูมิประเทศจริง คิดทีละน้อยต่อเฟรมไม่ให้หน่วง ระหว่างรอใช้เส้นคร่าว ๆ
 const PTH=new Map;let PQ=[],PQT=0,OH='',OHG=-1;const ownKey=()=>{if(OHG!=GV){OHG=GV;let h=7;for(const o of S.own)h=(h*31+(+o)+1)|0;OH=h}return OH};
 // เส้นทางสั้นมาก (ปลายสองข้างแทบเป็นจุดเดียวกัน) อาจเหลือจุดเดียว ต้องมีอย่างน้อยสองจุดเสมอ
-const mkP=(L,k)=>{L=L.filter(q=>q&&isFinite(q[0])&&isFinite(q[1]));if(!L.length)L=[[-1e4,-1e4]];if(L.length<2)L=[L[0],[L[0][0]+.01,L[0][1]]];const d=[0];for(let i=1;i<L.length;i++)d.push(d[i-1]+near2(L[i-1],L[i]));const p={L,d,n:d.at(-1),land:null,a:0,b:L.length-1};if(k=='sea'||k=='trade'){p.land=L.map(q=>regAt(q[0],q[1])>=0);if(k=='sea'){const i=p.land.indexOf(false),j=p.land.lastIndexOf(false);if(i>=0&&j>i){p.a=i;p.b=j}}}return p};
+const mkP=(L,k)=>{L=L.filter(q=>q&&isFinite(q[0])&&isFinite(q[1]));if(!L.length)L=[[-1e4,-1e4]];if(L.length<2)L=[L[0],[L[0][0]+.01,L[0][1]]];const d=[0];for(let i=1;i<L.length;i++)d.push(d[i-1]+near2(L[i-1],L[i]));const p={L,d,n:d.at(-1),land:null,a:0,b:L.length-1};if(k=='sea'||k=='trade'){p.land=L.map(q=>regAt(q[0],q[1])>=0);if(k=='sea'){const oc=L.map(q=>!ocAt(q[0],q[1])),W=oc.includes(false)?oc:p.land,i=W.indexOf(false),j=W.lastIndexOf(false);if(i>=0&&j>i){p.a=i;p.b=j}}}return p};
 const skyArc=(a,b,c)=>{const mx=(a.x+b.x)/2-(b.y-a.y)*c,my=(a.y+b.y)/2+(b.x-a.x)*c;return Array.from({length:41},(_,i)=>{const t=i/40,u=1-t;return[u*u*a.x+2*u*t*mx+t*t*b.x,u*u*a.y+2*u*t*my+t*t*b.y]})};
 let PQD=0;function pqRun(){const t0=performance.now();let n=0;while(PQ.length&&performance.now()-t0<12){const[key,a,b,k,pv]=PQ.shift();n++;try{let L=route(a,b,k);if(L&&L.length<2)L=null;if(L){const rd=k[0]=='r',F=rd?L:flow(L),p=mkP(F.length<2?L:F,k);if(rd){p.raw=L;p.id=++PID}p.u=PF;PTH.set(key,p)}else if(PTH.has(key))PTH.get(key).w=0}catch(e){if(PTH.has(key))PTH.get(key).w=0}}if(PQ.length)PQT=setTimeout(pqRun,16);else PQT=0;if(n&&(!PQ.length||performance.now()-PQD>700)){PQD=performance.now();redraw()}}
 let mtKT=-1e9,mtKV='';const mtKey=()=>{const t=performance.now();if(t-mtKT>300){mtKT=t;mtKV=mtSig()}return mtKV};
@@ -4946,7 +4949,7 @@ function moving(){if(blitOn||pt.size&&performance.now()-lastMv<200)return;MVV={x
 let mvN=0;setInterval(()=>{const t=performance.now();if(S&&t>=mvN&&$('dlg').hidden&&!uiBusy(220)){moving();const d=performance.now()-t;mvC=mvC*.9+d*.1;mvN=performance.now()+(mvC>7?mvC*6:0)}},50);
 // RL = เมืองที่เลือกไว้ตามลำดับ  lkT = ชนิด (9 = เลือกให้เอง)  lkM = 0 ต่อเป็นสาย 1 แยกจากเมืองแรก
 let RL=[],RX=[],lkT=9,lkM=0;const lkAll=()=>[...RX.filter(([a,b])=>okN(a)&&okN(b)),...lkPairs(RL)];const lkK=(a,b,k=lkT)=>{if(k!=9)return k;const h=a.u&&b.u?hasRail(a,b):-1;if(h>=0)return S.rw[h][3]||0;const e=[a,b].find(n=>n.jv||n.j);if(e&&seaPart(a,b)<=.3&&tdist(a,b)<=460){const r=e.jv?e.ln:S.rw.find(r=>r[0]==e.u||r[1]==e.u);return r&&r[3]==1?1:0}const d=tdist(a,b),s=seaPart(a,b);return s>.3?(d>700||!wetOK(a,b)?3:2):d>460?3:0};
-const WET=new Map,wetOK=(a,b)=>{const q=[a.x|0,a.y|0,b.x|0,b.y|0].join();let v=WET.get(q);if(v==null){const L=route(a,b,'sea');v=!!L&&L.filter(p=>regAt(p[0],p[1])<0).length>2;WET.set(q,v)}return v};
+const WET=new Map,wetOK=(a,b)=>{const q=[a.x|0,a.y|0,b.x|0,b.y|0].join();let v=WET.get(q);if(v==null){const L=route(a,b,'sea');{const p=L&&mkP(L,'sea'),M=p?p.land.slice(p.a,p.b+1):[],l=M.filter(Boolean).length;v=M.length-l>2&&l<=2+M.length*.06}WET.set(q,v)}return v};
 const lkBad=(a,b,k)=>k==3&&(a.jv||a.j||b.jv||b.j)?'เครื่องบินต้องขึ้นลงที่เมือง':a.jv&&b.jv&&a.ln==b.ln?'อยู่บนเส้นเดียวกันอยู่แล้ว':tdist(a,b)>lkMax(k)?'ไกลเกินไปสำหรับ'+LKT[k][0]:k==2&&!wetOK(a,b)?'ไม่มีทางน้ำถึงกัน':'';
 const lkHas=(a,b,k)=>{if(!a.u||!b.u)return null;const i=sameLk(a,b,k);return i>=0?S.rw[i]:null};
 const lkPairs=(L,m=lkM)=>L.slice(1).map((b,i)=>[m?L[0]:L[i],b]).filter(([a,b])=>a!=b);
