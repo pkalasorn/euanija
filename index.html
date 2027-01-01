@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border
 {
 // แอปเต็มจอบน iPad และ iPhone: ระบบไล่เบลอใต้แถบเวลาลงมาทับขอบบนของหน้า จึงเลื่อนแถบบนลงให้พ้น และให้พื้นด้านหลังเป็นสีเดียวกับแถบ
 if(/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){const y=document.createElement('style'),f=()=>{const w=innerWidth>innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),ph=a<500,full=navigator.standalone===true||(w?a:b)-innerHeight<=64,t=ph?'26px':'max(8px,calc(38px - env(safe-area-inset-top,0px)))';document.documentElement.classList.toggle('ios',full);y.textContent=full?`:root{--g0:${ph?'0px':'max(0px,calc(24px - env(safe-area-inset-top,0px)))'};--g1:${ph?'24px':'max(20px,calc(38px - env(safe-area-inset-top,0px)))'}}#top{padding-top:${t}!important}#dlg{padding-top:${ph?'max(12px,env(safe-area-inset-top,0px))':'42px'}!important}`:`#top{padding-top:${ph?10:8}px!important}`};f();addEventListener('resize',f);document.head.append(y)}
-const BUILD='e62c62595002',CN='phaendin-app';
+const BUILD='255e0c236704',CN='phaendin-app';
 let db=null,nxt=null,last=Promise.resolve(),ice=false,L=null,base=0,sent=[],had=false,state='',asking=null,netT=0;
 const opn=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('phaendin',v):indexedDB.open('phaendin'),w=setTimeout(()=>no(Error('ที่เก็บในเครื่องไม่ตอบ')),8000),end=()=>clearTimeout(w);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>{end();ok(r.result)};r.onerror=()=>{end();no(r.error)}});
 // การเชื่อมต่อหลุดได้เอง (เช่น แอปถูกพักไว้ หรือล้างข้อมูลเว็บ) จึงต่อใหม่และลองซ้ำเสมอ
@@ -4624,9 +4624,10 @@ for(const k in WON3){WON3[k][5]=WON3[k][5].replace(/(\.\d)00\b/g,'$1');if(!WON[k
 </script>
 <script>
 // ---------- เวอร์ชัน ----------  สคริปต์ส่งงานเติมเลขกับเวลาให้เองทุกครั้ง
-const VER={n:'5.7',d:'1 ม.ค. 2570 16:16 น.'};
+const VER={n:'5.8',d:'1 ม.ค. 2570 16:37 น.'};
 // มีอะไรใหม่ ใหม่สุดอยู่บน [เวอร์ชัน, รายการ]
 const VNEW=[
+['5.8',['รางรถไฟกับทางหลวงที่ไปทางเดียวกันวิ่งขนานโดยมีช่องว่าง ไม่เกยกันแล้ว']],
 ['5.7',['ย้ายเกาะไปอยู่กับจังหวัดอื่นได้: แก้แผนที่ → ย้ายเกาะไปจังหวัดอื่น แตะหรือลากผ่านหลายเกาะ แล้วเลือกจังหวัดปลายทาง หรือตั้งเป็นจังหวัดใหม่']],
 ['5.6',['แผนที่จังหวัดไม่วาดรอยต่อที่ซ่อนอยู่ เส้นตรงกับแผนที่หลัก','สถิติเขตกว้างสุดและแคบสุดนับตามจังหวัดหรือแคว้นจริง','เปลี่ยนชื่อเมืองแล้วชื่อจังหวัดเปลี่ยนตาม เว้นชื่อจังหวัดที่ตั้งเอง']],
 ['5.5',['เส้นแคว้นลากเป็นเส้นเดียวจากขอบเดียวกันทั้งเส้น ไม่เหลื่อมตรงรอยต่อ','ขอบฝั่งไม่บางลงตรงที่มีผืนเล็กติดชายทะเล']],
@@ -4958,7 +4959,7 @@ function lanes(z){const A=railNet().L.filter(x=>(x[2][3]||0)<2&&lkVis(x)),G0=[];
  if(sg!=WV&&!WG&&(!PQ.length||performance.now()-WLT>4000)){WV=sg;WG=weave(G0);const done=()=>{for(const w of G0){if(!(w.B?.length>1&&w.N?.length==w.B.length&&w.l?.length==w.B.length&&w.B.every(q=>isFinite(q[0])&&isFinite(q[1])))){w.B=w.p;w.N=w.p.map(()=>[0,0]);w.l=w.p.map(()=>0)}Object.assign(w.q,mkP(w.B,'road'),{B:w.B,N:w.N,l:w.l})}WG=null;WN++;WZ=0;WLT=performance.now()},
   // ถักทีละนิดไม่ให้ภาพค้าง
   run=ms=>{const t=performance.now();try{while(performance.now()-t<ms)if(WG.next().done){done();return 1}}catch(e){G0.forEach(w=>{w.B=null});done();return 1}return 0},go=()=>{if(!WG)return;if(run(7))redraw();else setTimeout(go,16)};if(!run(7))setTimeout(go,16)}
- if(WZ!=z){WZ=z;const gp=4.5*clamp(z,.55,1.6)/z;for(const{q}of G0)if(q.B)q.L=q.B.map((p,i)=>q.l[i]?[p[0]+q.N[i][0]*q.l[i]*gp,p[1]+q.N[i][1]*q.l[i]*gp]:p)}}
+ if(WZ!=z){WZ=z;const gp=(z<.5?4.5:7.4)*clamp(z,.55,1.6)/z;for(const{q}of G0)if(q.B)q.L=q.B.map((p,i)=>q.l[i]?[p[0]+q.N[i][0]*q.l[i]*gp,p[1]+q.N[i][1]*q.l[i]*gp]:p)}}
 function rails(g,z){PF++;if(z>=.14&&!past)lanes(z);const N=railNet().L.filter(lkVis);GP2=[];if(z<.14)return;const w=clamp(z,.55,1.6),far=z<.5,_0=0;g.globalAlpha=far?.8:1;g.lineCap=g.lineJoin='round';
  const way=(k,f)=>{const M=N.filter(x=>(x[2][3]||0)==k&&!conR(x[2])&&(k!=3||skyOn(x))); if(!M.length)return;g.beginPath();for(const[a,b]of M)lkPath(a,b,k).L.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));f(M)},st=(lw,c,d=[],cap='round')=>{g.lineCap=cap;g.setLineDash(d.map(v=>v*w/z));g.lineWidth=lw*w/z;g.strokeStyle=c;g.stroke();g.setLineDash([])};
  // เรือ: จุดขาวบนน้ำ
