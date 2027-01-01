@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border
 {
 // แอปเต็มจอบน iPad และ iPhone: ระบบไล่เบลอใต้แถบเวลาลงมาทับขอบบนของหน้า จึงเลื่อนแถบบนลงให้พ้น และให้พื้นด้านหลังเป็นสีเดียวกับแถบ
 if(/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){const y=document.createElement('style'),f=()=>{const w=innerWidth>innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),ph=a<500,full=navigator.standalone===true||(w?a:b)-innerHeight<=64,t=ph?'26px':'max(8px,calc(38px - env(safe-area-inset-top,0px)))';document.documentElement.classList.toggle('ios',full);y.textContent=full?`:root{--g0:${ph?'0px':'max(0px,calc(24px - env(safe-area-inset-top,0px)))'};--g1:${ph?'24px':'max(20px,calc(38px - env(safe-area-inset-top,0px)))'}}#top{padding-top:${t}!important}#dlg{padding-top:${ph?'max(12px,env(safe-area-inset-top,0px))':'42px'}!important}`:`#top{padding-top:${ph?10:8}px!important}`};f();addEventListener('resize',f);document.head.append(y)}
-const BUILD='7c4bbd8dda90',CN='phaendin-app';
+const BUILD='4554649c1673',CN='phaendin-app';
 let db=null,nxt=null,last=Promise.resolve(),ice=false,L=null,base=0,sent=[],had=false,state='',asking=null,netT=0;
 const opn=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('phaendin',v):indexedDB.open('phaendin'),w=setTimeout(()=>no(Error('ที่เก็บในเครื่องไม่ตอบ')),8000),end=()=>clearTimeout(w);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>{end();ok(r.result)};r.onerror=()=>{end();no(r.error)}});
 // การเชื่อมต่อหลุดได้เอง (เช่น แอปถูกพักไว้ หรือล้างข้อมูลเว็บ) จึงต่อใหม่และลองซ้ำเสมอ
@@ -1404,15 +1404,21 @@ const terr=(x,y)=>[vn(x/26,y/26,1)*7.5+vn(x/11,y/11,2)*5.6,vn(x/26,y/26,3)*7.5+v
 function*weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),tan=(L,i,h=5)=>{const a=L[Math.max(0,i-h)],b=L[Math.min(L.length-1,i+h)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[x/l,y/l]},near1=(q,t,only)=>{let m=R,o=null;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(const e of H.get(hk(q[0]+dx*CS,q[1]+dy*CS))||[]){if(only&&e.w!=only)continue;const d=Math.hypot(e.p[0]-q[0],e.p[1]-q[1]);if(d<m&&Math.abs(t[0]*e.t[0]+t[1]*e.t[1])>.68){m=d;o=e}}return o};
  const use=new Map,key=p=>p[0]+','+p[1],TW=new Map,ek=p=>Math.round(p[0])+','+Math.round(p[1]);
  // ใกล้เส้นเดิมไม่ถึง 8 หน่วย = ใช้แนวเดียวกันพอดี ไม่วาดเยื้องกัน
- const snapTo=X=>{const n=X.length,M=X.map((q,i)=>{if(!i||i==n-1)return null;const e=near1(q,tan(X,i,3));return e&&Math.hypot(e.p[0]-q[0],e.p[1]-q[1])<8?e:null}),O=[X[0]],F=[1];let i=1;const J=[];
-  while(i<n-1){const e=M[i];let j=i;while(e&&j+1<n-1&&M[j+1]?.w==e.w)j++;const a=e?.i,b=e&&M[j].i;if(!e||j-i<2||a==b||Math.abs(b-a)>(j-i)*3+4){for(let k=i;k<=j;k++){O.push(X[k]);F.push(0)}i=j+1;continue}
-   const st=a<b?1:-1,B=e.w.B;J.push([O.length,-1,B[a][0]-X[i][0],B[a][1]-X[i][1]]);for(let k=a;;k+=st){if(k>0&&k<B.length-1){O.push(B[k]);F.push(1)}if(k==b)break}J.push([O.length-1,1,B[b][0]-X[j][0],B[b][1]-X[j][1]]);i=j+1}
-  O.push(X[n-1]);F.push(1);for(const[p,d,x,y]of J)for(let k=1;k<7;k++){const q=p+d*k;if(F[q]!==0)break;const t=1-k/7,f=t*t*(3-2*t);O[q]=[O[q][0]+x*f,O[q][1]+y*f]}
+ // ต้องวิ่งเกือบขนานกันเท่านั้น และถ้าปลายช่วงหักมุมให้ปล่อยออกเร็วขึ้นจนโค้งได้เอง
+ const bendAt=(X,k)=>{let m=1;for(let q=Math.max(3,k-4);q<=Math.min(X.length-4,k+4);q++){const a=[X[q][0]-X[q-3][0],X[q][1]-X[q-3][1]],b=[X[q+3][0]-X[q][0],X[q+3][1]-X[q][1]];m=Math.min(m,(a[0]*b[0]+a[1]*b[1])/(Math.hypot(...a)*Math.hypot(...b)||1))}return m};
+ // ลบเหลี่ยมมุมที่ภูมิประเทศบังคับ ขยับได้ไม่เกิน 4 หน่วยจากเดิม
+ const roundC=A=>{const n=A.length,C=[];for(let i=2;i<n-2;i++){const h=Math.min(3,i,n-1-i),a=[A[i][0]-A[i-h][0],A[i][1]-A[i-h][1]],b=[A[i+h][0]-A[i][0],A[i+h][1]-A[i][1]];if((a[0]*b[0]+a[1]*b[1])<.88*Math.hypot(...a)*Math.hypot(...b))C.push(i)}if(!C.length)return A;let X=A.map(q=>[...q]);const on=X.map((_,k)=>k&&k<n-1&&C.some(i=>Math.abs(i-k)<6));for(let p=0;p<14;p++)X=X.map((q,k)=>{if(!on[k])return q;const v=[(X[k-1][0]+q[0]*2+X[k+1][0])/4,(X[k-1][1]+q[1]*2+X[k+1][1])/4],d=Math.hypot(v[0]-A[k][0],v[1]-A[k][1]);return d>4?[A[k][0]+(v[0]-A[k][0])*4/d,A[k][1]+(v[1]-A[k][1])*4/d]:v});return X};
+ const snapTo=X=>{const n=X.length,M=X.map((q,i)=>{if(!i||i==n-1)return null;const t=tan(X,i,3),e=near1(q,t);return e&&Math.hypot(e.p[0]-q[0],e.p[1]-q[1])<8&&Math.abs(t[0]*e.t[0]+t[1]*e.t[1])>.9?e:null});let R=[],i=1;
+  while(i<n-1){const e=M[i];let j=i;while(e&&j+1<n-1&&M[j+1]?.w==e.w)j++;if(e)R.push({i,j});i=j+1}
+  const ok=r=>r.j-r.i>=2&&M[r.i].i!=M[r.j].i&&Math.abs(M[r.j].i-M[r.i].i)<=(r.j-r.i)*3+4,mk=()=>{const O=[X[0]],F=[1],J=[];let c=1;for(const r of R){for(;c<r.i;c++){O.push(X[c]);F.push(0)}const a=M[r.i].i,b=M[r.j].i,st=a<b?1:-1,B=M[r.i].w.B;r.s=O.length;J.push([O.length,-1,B[a][0]-X[r.i][0],B[a][1]-X[r.i][1]]);for(let k=a;;k+=st){if(k>0&&k<B.length-1){O.push(B[k]);F.push(1)}if(k==b)break}r.e=O.length-1;J.push([r.e,1,B[b][0]-X[r.j][0],B[b][1]-X[r.j][1]]);c=r.j+1}
+   for(;c<n-1;c++){O.push(X[c]);F.push(0)}O.push(X[n-1]);F.push(1);for(const[p,d,x,y]of J)for(let k=1;k<7;k++){const q=p+d*k;if(F[q]!==0)break;const t=1-k/7,f=t*t*(3-2*t);O[q]=[O[q][0]+x*f,O[q][1]+y*f]}
+   for(let p=0;p<5;p++)for(let k=1;k<O.length-1;k++)if(!F[k]&&J.some(z=>Math.abs(z[0]-k)<9))O[k]=[(O[k-1][0]+O[k][0]*2+O[k+1][0])/4,(O[k-1][1]+O[k][1]*2+O[k+1][1])/4];return O};
+  R=R.filter(ok);let O=mk();for(let g=0;g<60&&R.length;g++){let ch=0;for(const r of R){const x=bendAt(O,r.s),y=bendAt(O,r.e);if(r.i>1&&x<.86&&x<bendAt(X,r.i)-.03){r.i+=2;ch=1}if(r.j<n-2&&y<.86&&y<bendAt(X,r.j)-.03){r.j-=2;ch=1}}if(!ch)break;R=R.filter(ok);O=mk()}
   return O.filter((q,k)=>!k||q[0]!=O[k-1][0]||q[1]!=O[k-1][1])};
  const put=(w,X)=>{w.B=X;w.N=[];X.forEach((q,k)=>{const h=key(q),u=use.get(h),t=tan(X,k),t2=tan(X,k,1);if(u){u.L.push(w);w.N.push(u.n)}else{const e={L:[w],h:w,n:[-t2[1],t2[0]]};use.set(h,e);w.N.push(e.n);const g=hk(q[0],q[1]);if(!H.has(g))H.set(g,[]);H.get(g).push({p:q,t,w,i:k})}});for(const q of[X[0],X.at(-1)])use.get(key(q)).end=1};
  // เส้นสั้นวางก่อน เส้นยาวมาเกาะ จะได้ใช้แนวเดียวกันทั้งเครือข่าย
  W=[...W].sort((a,b)=>a.p.length-b.p.length);
- for(const w of W){yield;const P=w.p,n=P.length,ka=ek(P[0]),kb=ek(P[n-1]),tw=ka==kb?null:TW.get([ka,kb].sort().join('|'));
+ for(const w of W){yield;const P=roundC(w.p),n=P.length,ka=ek(P[0]),kb=ek(P[n-1]),tw=ka==kb?null:TW.get([ka,kb].sort().join('|'));
   // รางกับถนนที่เชื่อมเมืองคู่เดียวกันใช้แนวเดียวกันทั้งเส้น จึงไม่มีจุดให้ไขว้กัน
   if(tw&&P.every((q,i)=>i%4||tw.B.some(b=>Math.abs(b[0]-q[0])<40&&Math.abs(b[1]-q[1])<40))){put(w,ek(tw.B[0])==ka?[...tw.B]:[...tw.B].reverse());continue}
   const M=P.map((q,i)=>near1(q,tan(P,i)));let i=0;const RN=[];
@@ -1432,9 +1438,9 @@ function*weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),ta
   if(ex){const z=cur>=n-1,q=P[cur],v=[q[0]-ex.p[0],q[1]-ex.p[1]],l=Math.hypot(...v)||1;bez(ex.p,ex.t,q,z?[v[0]/l,v[1]/l]:tan(P,cur));for(let k=cur;k<n-1;k++)add(P[k],0)}else for(let k=1;k<n-1;k++)add(P[k],0);add(P[n-1],2);
   const I=X.map(okw);for(let p=0;p<6;p++)for(let k=1;k<X.length-1;k++)if(!G[k]){const v=[(X[k-1][0]+X[k][0]*2+X[k+1][0])/4,(X[k-1][1]+X[k][1]*2+X[k+1][1])/4];if(!I[k]||okw(v))X[k]=v}return X},
   // มุมหักที่สุดในช่วงสั้น ๆ ถ้ายังหักอยู่ให้ทิ้งช่วงร่วมทางที่สั้นที่สุดแล้วลองใหม่
-  kink=X=>{for(let k=3;k<X.length-3;k++){const a=[X[k][0]-X[k-3][0],X[k][1]-X[k-3][1]],b=[X[k+3][0]-X[k][0],X[k+3][1]-X[k][1]];if(a[0]*b[0]+a[1]*b[1]<.62*Math.hypot(...a)*Math.hypot(...b))return 1}return 0};
+  kink=(X,c=.62)=>{for(let k=3;k<X.length-3;k++){const a=[X[k][0]-X[k-3][0],X[k][1]-X[k-3][1]],b=[X[k+3][0]-X[k][0],X[k+3][1]-X[k][1]];if(a[0]*b[0]+a[1]*b[1]<c*Math.hypot(...a)*Math.hypot(...b))return 1}return 0};
   const ou=Y=>{let k=0;for(let i=2;i<Y.length-2;i++)if(!okw(Y[i]))k++;return k/Y.length},o0=RN.length?ou(P):0;
-  let X=build(RN);while(RN.length&&(kink(X)||ou(X)>o0+.015)){let m=0;RN.forEach((q,k)=>{if(Math.abs(q.b-q.a)<Math.abs(RN[m].b-RN[m].a))m=k});RN.splice(m,1);X=build(RN)}
+  const kt=kink(P,.62)?.62:.62;let X=build(RN);while(RN.length&&(kink(X,kt)||ou(X)>o0+.015)){let m=0;RN.forEach((q,k)=>{if(Math.abs(q.b-q.a)<Math.abs(RN[m].b-RN[m].a))m=k});RN.splice(m,1);X=build(RN)}
   X=snapTo(X);put(w,X);if(ka!=kb&&!tw)TW.set([ka,kb].sort().join('|'),w)}
  // รางอยู่ฝั่งเดิมตลอดสาย: มัดเส้นที่วิ่งต่อกันตรง ๆ ผ่านเมืองต้องเรียงข้างเดียวกัน เริ่มจากคู่ที่ตรงที่สุด
  const TE=new Map,FL=new Map,root=w=>{let f=1;while(FL.has(w)){const[p,g]=FL.get(w);f*=g;w=p}return[w,f]};
@@ -4661,9 +4667,10 @@ for(const k in WON3){WON3[k][5]=WON3[k][5].replace(/(\.\d)00\b/g,'$1');if(!WON[k
 </script>
 <script>
 // ---------- เวอร์ชัน ----------  สคริปต์ส่งงานเติมเลขกับเวลาให้เองทุกครั้ง
-const VER={n:'6.2',d:'1 ม.ค. 2570 17:25 น.'};
+const VER={n:'6.3',d:'1 ม.ค. 2570 18:30 น.'};
 // มีอะไรใหม่ ใหม่สุดอยู่บน [เวอร์ชัน, รายการ]
 const VNEW=[
+['6.3',['รางกับถนนไม่หักมุมแรงแล้ว โค้งเข้าออกนุ่มขึ้น รวมถึงตรงชายฝั่งกับหัวสะพาน']],
 ['6.2',['รางกับถนนไม่สลับฝั่งกันตรงทางแยกกลางถนนแล้ว']],
 ['6.1',['ถนนหรือรางสองสายที่มาบรรจบกันทับเป็นเส้นเดียวพอดี ไม่วาดเยื้องกัน','ลดระยะห่างระหว่างรางกับถนนให้ชิดขึ้น']],
 ['6.0',['รางกับทางหลวงที่เชื่อมเมืองคู่เดียวกันขนานกันตลอดทาง ไม่ไขว้กลางทางแล้ว','ถนนหลายสายที่ใช้แนวเดียวกันรวมเป็นเส้นเดียว รางก็เช่นกัน แผนที่โล่งขึ้น','ไอคอนและชื่อสถานที่เที่ยวกับเหมืองอยู่บนถนน ไม่ถูกถนนทับ']],
