@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border
 {
 // แอปเต็มจอบน iPad และ iPhone: ระบบไล่เบลอใต้แถบเวลาลงมาทับขอบบนของหน้า จึงเลื่อนแถบบนลงให้พ้น และให้พื้นด้านหลังเป็นสีเดียวกับแถบ
 if(/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){const y=document.createElement('style'),f=()=>{const w=innerWidth>innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),ph=a<500,full=navigator.standalone===true||(w?a:b)-innerHeight<=64,t=ph?'26px':'max(8px,calc(38px - env(safe-area-inset-top,0px)))';document.documentElement.classList.toggle('ios',full);y.textContent=full?`:root{--g0:${ph?'0px':'max(0px,calc(24px - env(safe-area-inset-top,0px)))'};--g1:${ph?'24px':'max(20px,calc(38px - env(safe-area-inset-top,0px)))'}}#top{padding-top:${t}!important}#dlg{padding-top:${ph?'max(12px,env(safe-area-inset-top,0px))':'42px'}!important}`:`#top{padding-top:${ph?10:8}px!important}`};f();addEventListener('resize',f);document.head.append(y)}
-const BUILD='eb9dc2863487',CN='phaendin-app';
+const BUILD='939c21077080',CN='phaendin-app';
 let db=null,nxt=null,last=Promise.resolve(),ice=false,L=null,base=0,sent=[],had=false,state='',asking=null,netT=0;
 const opn=v=>new Promise((ok,no)=>{const r=v?indexedDB.open('phaendin',v):indexedDB.open('phaendin'),w=setTimeout(()=>no(Error('ที่เก็บในเครื่องไม่ตอบ')),8000),end=()=>clearTimeout(w);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>{end();ok(r.result)};r.onerror=()=>{end();no(r.error)}});
 // การเชื่อมต่อหลุดได้เอง (เช่น แอปถูกพักไว้ หรือล้างข้อมูลเว็บ) จึงต่อใหม่และลองซ้ำเสมอ
@@ -1402,8 +1402,14 @@ const terr=(x,y)=>[vn(x/26,y/26,1)*7.5+vn(x/11,y/11,2)*5.6,vn(x/26,y/26,3)*7.5+v
 /* ถักเส้นรถไฟกับทางหลวงที่ใกล้กันให้ใช้แนวเดียวกัน แล้วจัดช่องเรียงข้างกัน
    W=[{id,k,p:เส้น}] คืนแต่ละเส้น: B จุดแกน, N แนวตั้งฉาก, l ช่อง (0=กลาง) */
 function*weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),tan=(L,i,h=5)=>{const a=L[Math.max(0,i-h)],b=L[Math.min(L.length-1,i+h)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[x/l,y/l]},near1=(q,t,only)=>{let m=R,o=null;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(const e of H.get(hk(q[0]+dx*CS,q[1]+dy*CS))||[]){if(only&&e.w!=only)continue;const d=Math.hypot(e.p[0]-q[0],e.p[1]-q[1]);if(d<m&&Math.abs(t[0]*e.t[0]+t[1]*e.t[1])>.68){m=d;o=e}}return o};
- const use=new Map,key=p=>p[0]+','+p[1];
- for(const w of W){yield;const P=w.p,n=P.length,M=P.map((q,i)=>near1(q,tan(P,i)));let i=0;const RN=[];
+ const use=new Map,key=p=>p[0]+','+p[1],TW=new Map,ek=p=>Math.round(p[0])+','+Math.round(p[1]);
+ const put=(w,X)=>{w.B=X;w.N=[];X.forEach((q,k)=>{const h=key(q),u=use.get(h),t=tan(X,k),t2=tan(X,k,1);if(u){u.L.push(w);w.N.push(u.n)}else{const e={L:[w],h:w,n:[-t2[1],t2[0]]};use.set(h,e);w.N.push(e.n);const g=hk(q[0],q[1]);if(!H.has(g))H.set(g,[]);H.get(g).push({p:q,t,w,i:k})}})};
+ // เส้นสั้นวางก่อน เส้นยาวมาเกาะ จะได้ใช้แนวเดียวกันทั้งเครือข่าย
+ W=[...W].sort((a,b)=>a.p.length-b.p.length);
+ for(const w of W){yield;const P=w.p,n=P.length,ka=ek(P[0]),kb=ek(P[n-1]),tw=ka==kb?null:TW.get([ka,kb].sort().join('|'));
+  // รางกับถนนที่เชื่อมเมืองคู่เดียวกันใช้แนวเดียวกันทั้งเส้น จึงไม่มีจุดให้ไขว้กัน
+  if(tw&&P.every((q,i)=>i%4||tw.B.some(b=>Math.abs(b[0]-q[0])<40&&Math.abs(b[1]-q[1])<40))){put(w,ek(tw.B[0])==ka?[...tw.B]:[...tw.B].reverse());continue}
+  const M=P.map((q,i)=>near1(q,tan(P,i)));let i=0;const RN=[];
   while(i<n){const e=M[i];if(!e){i++;continue}
    // ช่วงที่แนบเส้นเดิมเส้นเดียวกันต่อเนื่อง ยอมให้ขาดได้เล็กน้อย
    let j=i,last=i,le=e;while(j+1<n&&j-last<4){j++;const q=M[j]&&M[j].w==e.w?M[j]:near1(P[j],tan(P,j),e.w);if(q){last=j;le=q}}
@@ -1423,23 +1429,28 @@ function*weave(W){const CS=16,R=24,H=new Map,hk=(x,y)=>(x/CS|0)*4096+(y/CS|0),ta
   kink=X=>{for(let k=3;k<X.length-3;k++){const a=[X[k][0]-X[k-3][0],X[k][1]-X[k-3][1]],b=[X[k+3][0]-X[k][0],X[k+3][1]-X[k][1]];if(a[0]*b[0]+a[1]*b[1]<.62*Math.hypot(...a)*Math.hypot(...b))return 1}return 0};
   const ou=Y=>{let k=0;for(let i=2;i<Y.length-2;i++)if(!okw(Y[i]))k++;return k/Y.length},o0=RN.length?ou(P):0;
   let X=build(RN);while(RN.length&&(kink(X)||ou(X)>o0+.015)){let m=0;RN.forEach((q,k)=>{if(Math.abs(q.b-q.a)<Math.abs(RN[m].b-RN[m].a))m=k});RN.splice(m,1);X=build(RN)}
-  w.B=X;w.N=[];X.forEach((q,k)=>{const h=key(q),u=use.get(h),t=tan(X,k),t2=tan(X,k,1);if(u){u.L.push(w);w.N.push(u.n)}else{const e={L:[w],h:w,n:[-t2[1],t2[0]]};use.set(h,e);w.N.push(e.n);const g=hk(q[0],q[1]);if(!H.has(g))H.set(g,[]);H.get(g).push({p:q,t,w,i:k})}})}
- const rank=new Map([...W].sort((a,b)=>a.k-b.k).map((w,i)=>[w,i]));for(const u of use.values())if(u.L.length>1)u.L=[...new Set(u.L)].sort((a,b)=>rank.get(a)-rank.get(b));
+  put(w,X);if(ka!=kb&&!tw)TW.set([ka,kb].sort().join('|'),w)}
  // รางอยู่ฝั่งเดิมตลอดสาย: มัดเส้นที่วิ่งต่อกันตรง ๆ ผ่านเมืองต้องเรียงข้างเดียวกัน เริ่มจากคู่ที่ตรงที่สุด
  const TE=new Map,FL=new Map,root=w=>{let f=1;while(FL.has(w)){const[p,g]=FL.get(w);f*=g;w=p}return[w,f]};
  for(const w of W){const X=w.B,n=X.length;for(const e of[0,1]){let R=null;for(let j=2;j<n*.45;j++){const i=e?n-1-j:j,u=use.get(key(X[i]));if(u.L.length>1&&u.L.some(q=>q.k)&&u.L.some(q=>!q.k)){const t=tan(X,i),d=e?[-t[0],-t[1]]:t;R={h:u.h,d,n:u.n};break}}if(!R)continue;const T=X[e?n-1:0],k=Math.round(T[0])+','+Math.round(T[1]),A=TE.get(k)||TE.set(k,[]).get(k);let b=A.find(q=>q.h==R.h&&q.d[0]*R.d[0]+q.d[1]*R.d[1]>.9);if(!b)A.push(b=R);(w.e=w.e||[])[e]={b,k}}}
- yield;const PR=[];for(const[k,A]of TE)for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],v=-(a.d[0]*b.d[0]+a.d[1]*b.d[1]);if(v>.1)PR.push([v,a,b,k])}
+ yield;
+ // เส้นหนึ่งเปลี่ยนไปเกาะอีกเส้นกลางทาง ก็ต้องอยู่ฝั่งเดิม
+ {const C=new Map;for(const w of W){const X=w.B;let p=null,ps=0,pi=0;for(let i=2;i<X.length-2;i++){const u=use.get(key(X[i]));if(u.L.length<2||!u.L.some(q=>q.k)||!u.L.some(q=>!q.k))continue;const t=tan(X,i,2),sg=t[0]*u.n[1]-t[1]*u.n[0]<0?-1:1;if(p&&p!=u.h&&i-pi<14){const id=[p,u.h].map(q=>q.ix??=(C.ix=(C.ix||0)+1)),a=id[0]<id[1]?[p,u.h]:[u.h,p],k=Math.min(...id)+'_'+Math.max(...id),c=C.get(k)||C.set(k,{a,v:0}).get(k);c.v+=ps*sg}p=u.h;ps=sg;pi=i}}
+  for(const c of[...C.values()].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))){if(!c.v)continue;const[x,f]=root(c.a[0]),[y,g]=root(c.a[1]);if(x!=y)FL.set(x,[y,f*g*Math.sign(c.v)])}}
+ const PR=[];for(const[k,A]of TE)for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],v=-(a.d[0]*b.d[0]+a.d[1]*b.d[1]);if(v>.1)PR.push([v,a,b,k])}
  PR.sort((a,b)=>b[0]-a[0]);const sd=b=>b.d[0]*b.n[1]-b.d[1]*b.n[0]<0?-1:1,thr=new Map;
  for(const[v,a,b,k]of PR){const[x,f]=root(a.h),[y,g]=root(b.h),need=-sd(a)*sd(b);if(x!=y)FL.set(x,[y,f*g*need]);else if(f*g!=need)continue;if(!thr.has(k))thr.set(k,[a,b])}
  const FF=new Map(W.map(w=>[w,root(w)[1]]));for(const u of use.values())if(FF.get(u.h)<0)u.n=[-u.n[0],-u.n[1]];
  const nT=new Map;for(const[k,[a,b]]of thr){const f=FF.get(a.h),g=FF.get(b.h),x=a.n[0]*f+b.n[0]*g,y=a.n[1]*f+b.n[1]*g,l=Math.hypot(x,y);if(l>.3)nT.set(k,[x/l,y/l])}
- for(const w of W){yield;const X=w.B,n=X.length;let l=X.map(q=>{const L=use.get(key(q)).L,m=L.length;return m<2?0:(L.indexOf(w)-(m-1)/2)*Math.min(1,3/(m-1))});
-  // แนวตั้งฉากต่อเนื่อง: ถ้าสลับทิศให้กลับเครื่องหมายของช่อง
-  w.N=X.map(q=>[...use.get(key(q)).n]);for(let i=1;i<n;i++)if(w.N[i][0]*w.N[i-1][0]+w.N[i][1]*w.N[i-1][1]<0){w.N[i]=[-w.N[i][0],-w.N[i][1]];w.f=w.f||{};w.f[i]=1}
-  {let sg=1;const B0=X.map(q=>use.get(key(q)).n);for(let i=0;i<n;i++){sg=w.N[i][0]*B0[i][0]+w.N[i][1]*B0[i][1]<0?-1:1;l[i]*=sg}}
-  let s=0;const d=[0];for(let i=1;i<n;i++)d.push(s+=Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1]));for(let p=0;p<8;p++)l=l.map((v,i)=>i&&i<n-1?(l[i-1]+2*v+l[i+1])/4:v);// ปลายเส้นที่วิ่งผ่านเมืองคงระยะห่างไว้ ปลายที่จบในเมืองลู่เข้ากลางเมือง   N เก็บเวกเตอร์เลื่อนสำเร็จ l=1
-  const ev=e=>{const q=w.e?.[e],v=q&&thr.get(q.k);if(!v||!v.includes(q.b)||!nT.has(q.k))return[0,0];const m=nT.get(q.k),c=w.k?.5:-.5;return[m[0]*c,m[1]*c]},E0=ev(0),E1=ev(1),R=Math.min(14,s/3),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-  w.N=w.N.map((v,i)=>{const a=sm(d[i]/R),b=sm((s-d[i])/R),c=l[i]*a*b;return[v[0]*c+E0[0]*(1-a)+E1[0]*(1-b),v[1]*c+E0[1]*(1-a)+E1[1]*(1-b)]});w.l=w.N.map(v=>v[0]||v[1]?1:0)}
+ for(const w of W){yield;const X=w.B,n=X.length;// ชนิดเดียวกันที่ใช้แนวเดียวกันคือเส้นเดียวกัน จึงมีแค่สองช่อง ราง กับ ถนน
+  let v=X.map(q=>{const u=use.get(key(q)),M=u.m??=u.L.some(z=>z.k)&&u.L.some(z=>!z.k),c=M?(w.k?.5:-.5):0;return[u.n[0]*c,u.n[1]*c]});
+  // จุดกลางเมืองใช้ร่วมกันทุกเส้น ทิศของมันเชื่อไม่ได้ ใช้จุดถัดไปแทน
+  if(n>4){v[0]=v[1]=v[2];v[n-1]=v[n-2]=v[n-3]}
+  for(let p=0;p<8;p++)v=v.map((q,i)=>i&&i<n-1?[(v[i-1][0]+2*q[0]+v[i+1][0])/4,(v[i-1][1]+2*q[1]+v[i+1][1])/4]:q);
+  let s=0;const d=[0];for(let i=1;i<n;i++)d.push(s+=Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1]));
+  // ปลายเส้นที่วิ่งผ่านเมืองคงระยะห่างไว้ ปลายที่จบในเมืองลู่เข้ากลางเมือง   N เก็บเวกเตอร์เลื่อนสำเร็จ l=1
+  const ev=e=>{const q=w.e?.[e],t=q&&thr.get(q.k);if(!t||!t.includes(q.b)||!nT.has(q.k))return[0,0];const m=nT.get(q.k),c=w.k?.5:-.5;return[m[0]*c,m[1]*c]},E0=ev(0),E1=ev(1),R=Math.min(14,s/3),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  w.N=v.map((v,i)=>{const a=sm(d[i]/R),b=sm((s-d[i])/R),c=a*b;return[v[0]*c+E0[0]*(1-a)+E1[0]*(1-b),v[1]*c+E0[1]*(1-a)+E1[1]*(1-b)]});w.l=w.N.map(v=>v[0]||v[1]?1:0)}
  return W}
 // ลบจุดถี่แล้วลากเป็นโค้งต่อเนื่อง
 function flow(P){const K=P;if(K.length<3)return K;const o=[K[0]];for(let i=0;i<K.length-1;i++){const a=K[i-1]||K[i],b=K[i],c=K[i+1],d=K[i+2]||c;for(let k=1;k<=2;k++){const t=k/2,u=t*t,v=u*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*u+(3*b[j]-a[j]-3*c[j]+d[j])*v)))}}return o}
@@ -4635,9 +4646,10 @@ for(const k in WON3){WON3[k][5]=WON3[k][5].replace(/(\.\d)00\b/g,'$1');if(!WON[k
 </script>
 <script>
 // ---------- เวอร์ชัน ----------  สคริปต์ส่งงานเติมเลขกับเวลาให้เองทุกครั้ง
-const VER={n:'5.9',d:'1 ม.ค. 2570 16:45 น.'};
+const VER={n:'6.0',d:'1 ม.ค. 2570 16:58 น.'};
 // มีอะไรใหม่ ใหม่สุดอยู่บน [เวอร์ชัน, รายการ]
 const VNEW=[
+['6.0',['รางกับทางหลวงที่เชื่อมเมืองคู่เดียวกันขนานกันตลอดทาง ไม่ไขว้กลางทางแล้ว','ถนนหลายสายที่ใช้แนวเดียวกันรวมเป็นเส้นเดียว รางก็เช่นกัน แผนที่โล่งขึ้น','ไอคอนและชื่อสถานที่เที่ยวกับเหมืองอยู่บนถนน ไม่ถูกถนนทับ']],
 ['5.9',['มอบเครื่องราชฯ ทีเดียวได้หลายเหรียญและหลายคน มีปุ่มเลือกทั้งหมด และปุ่มเลือกคนที่ยังไม่เคยได้','รางรถไฟกับทางหลวงอยู่ฝั่งเดิมตลอดสาย ขนานกันทะลุผ่านเมือง ไม่สลับข้างไปมา']],
 ['5.8',['รางรถไฟกับทางหลวงที่ไปทางเดียวกันวิ่งขนานโดยมีช่องว่าง ไม่เกยกันแล้ว']],
 ['5.7',['ย้ายเกาะไปอยู่กับจังหวัดอื่นได้: แก้แผนที่ → ย้ายเกาะไปจังหวัดอื่น แตะหรือลากผ่านหลายเกาะ แล้วเลือกจังหวัดปลายทาง หรือตั้งเป็นจังหวัดใหม่']],
@@ -4800,7 +4812,7 @@ function paint0(g,W,H,V,dpr,o){WU={};for(const k in S.wo||{})(WU[S.wo[k].u]=WU[S
    if(off.width!=g.canvas.width||off.height!=g.canvas.height){off.width=g.canvas.width;off.height=g.canvas.height}const m=off.getContext('2d');m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,off.width,off.height);m.setTransform(g.getTransform());m.lineWidth=Math.max(9,5/z);m.lineCap=m.lineJoin='round';m.fill(GP[id],'evenodd');m.stroke(IPT[id]);m.globalCompositeOperation='source-in';m.scale(4,4);placeFlag(m,f,BB[id],fit);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(off,0,0);g.restore()
   }else{g.save();g.clip(GP[id],'evenodd');g.scale(4,4);placeFlag(g,f,BB[id],fit);g.restore()}}
   else{g.fillStyle=g.strokeStyle=fillOf(id);g.fill(GP[id],'evenodd');if(IP[id]){g.lineWidth=Math.max(9,5/z);g.lineCap='round';g.stroke(IPT[id])}}}
- if(live){sprTrim();if(o.ui&&sprL.length){clearTimeout(sprQ);sprQ=setTimeout(sprGo,60)}}if(S.set.rlf&&!tpo&&o.only==null&&!o.flag){const q=topoImg();g.save();half();g.clip(landP(),'evenodd');world();g.globalAlpha=S.set.rla??.8;g.drawImage(q.sh,q.x,q.y,q.w,q.h);g.restore()}if(o.only==null&&!o.flag&&mode!='sea'&&mode!='clm'){const q=seaImg();if(q){world();g.drawImage(q.c,q.x,q.y,q.w,q.h)}}if(o.only==null){world();if((mode=='st'||z>.3&&!S.set.nost||edit=='pcut'||edit=='pmrg'||edit=='psep'||edit=='pmov')&&!o.flag)for(const i of stFed())if(vis(i,4))stDraw(g,z,i,mode=='st'||edit=='pmov');drawn(g,z,dk);if(tpo&&z>=.5)peakPins(g,z);world();if(!S.set.nomi)miDraw(g,z);if(!S.set.noat)atDraw(g,z);world();rails(g,z)}
+ if(live){sprTrim();if(o.ui&&sprL.length){clearTimeout(sprQ);sprQ=setTimeout(sprGo,60)}}if(S.set.rlf&&!tpo&&o.only==null&&!o.flag){const q=topoImg();g.save();half();g.clip(landP(),'evenodd');world();g.globalAlpha=S.set.rla??.8;g.drawImage(q.sh,q.x,q.y,q.w,q.h);g.restore()}if(o.only==null&&!o.flag&&mode!='sea'&&mode!='clm'){const q=seaImg();if(q){world();g.drawImage(q.c,q.x,q.y,q.w,q.h)}}if(o.only==null){world();if((mode=='st'||z>.3&&!S.set.nost||edit=='pcut'||edit=='pmrg'||edit=='psep'||edit=='pmov')&&!o.flag)for(const i of stFed())if(vis(i,4))stDraw(g,z,i,mode=='st'||edit=='pmov');drawn(g,z,dk);if(tpo&&z>=.5)peakPins(g,z);world();rails(g,z);g.globalAlpha=1;g.setLineDash([]);world();if(!S.set.nomi)miDraw(g,z);world();if(!S.set.noat)atDraw(g,z);world()}
  half();g.lineJoin='round';
  if(o.only!=null){if(!IP[o.only]||S.set.inn){g.lineWidth=5;g.strokeStyle='#23406e';g.stroke(GP[o.only])}}else{
  g.lineWidth=clamp(3/z,2,8);g.strokeStyle='#23406e66';if(S.set.inn)g.stroke(INN);
